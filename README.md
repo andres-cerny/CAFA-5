@@ -9,6 +9,7 @@ Cílem semestrální práce je predikovat funkci sady proteinů. Máme zadanou n
 | A0A009IHW8 | GO:0008152 | BPO |
 | A0A009IHW8 | GO:0034655 | BPO |
 | A0A009IHW8 | GO:0072523 | BPO |
+| ... | ... | ... |
 
 - `EntryID`: Značí ID daného proteinu
 - `term`: Značí funkci daného proteinu (sloupec který se snažíme predikovat)
