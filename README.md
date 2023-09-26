@@ -22,6 +22,6 @@ Jelikož jeden protein (`EntryID`) může mít více funkcí (`termů`) jedná s
 Práce je řešena pomocí dvou modelů a to MLP a 1D CNN s využitím předtrénovaného protein embeddingu. Na Kagglu je dostupných více různých protein embeddingů přesně pro naši úlohu. My vuyžijeme tyto embeddingy jakožto vstupní data do dašich modelů, abychom se pokusily predikovat dané `termy`.
 
 ## Obsah Repozitáře
-- Z důvodu velikosti vstupních dat nejsou data nahrána na tento repozitář a tudíž není ani `cafa-5-protein-function-multiple-embedds.ipynb` notebook spustitelný.
+Z důvodu velikosti vstupních dat nejsou data nahrána na tento repozitář a tudíž není ani `cafa-5-protein-function-multiple-embedds.ipynb` notebook spustitelný.
 - `cafa-5-protein-function-multiple-embedds.ipynb`: Jupyter notebook s řešením semestrální práce. Notebook by měl být včetně outputů buněk. Počet epoch a počet natrénovanách modelů v rámci optimalizace hyperparametů je snížen pro účely prezentace notebooku. Jinak by nebylo možné spustit všechny buňky noteboku z důvodu náročnosti na pamět.
 - `report.pdf`: Report semestrální práce.
