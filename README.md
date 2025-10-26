@@ -1,4 +1,41 @@
 # CAFA 5 Protein Function Prediction
+
+Semester project for the course NI-MVI on the topic CAFA 5 Protein Function Prediction. The project assignment is based on the Kaggle competition [CAFA 5 Protein Function Prediction](https://www.kaggle.com/competitions/cafa-5-protein-function-prediction).
+
+## Project Assignment and Goal
+
+The goal of this project is to predict the function of a set of proteins. The following table contains the training data provided:
+
+| EntryID    | term      | aspect |
+| :--------: | :-------: | :----: |
+| A0A009IHW8 | GO:0008152 | BPO    |
+| A0A009IHW8 | GO:0034655 | BPO    |
+| A0A009IHW8 | GO:0072523 | BPO    |
+| ...        | ...       | ...    |
+
+- `EntryID`: Protein ID
+- `term`: Protein function (the column we aim to predict)
+- `aspect`: Category of the `term`; one of three: Molecular Function (MF), Biological Process (BP), Cellular Component (CC)
+
+Additional information from Kaggle includes the amino acid sequences for each protein (`EntryID`) and a file describing each `term` in detail.
+
+Since one protein can have multiple functions, this is a multi-label classification problem.
+
+## Solution Approach
+
+The project uses two models, an MLP and a 1D CNN, both utilizing pretrained protein embeddings. Kaggle provides various protein embeddings specific to this task, which are used as input data for the models to predict the `terms`.
+
+## Repository Contents
+
+Due to the large size of input data, the data is NOT included in this repository, making the notebook `cafa-5-protein-function-multiple-embedds.ipynb` non-executable here.
+
+- `cafa-5-protein-function-multiple-embedds.ipynb`: Jupyter notebook containing the project solution with output cells. The number of epochs and trained models is reduced to accommodate presentation and memory constraints.
+- `report.pdf`: Semester project report in English.
+
+
+---------------CZE------------------
+
+# CAFA 5 Protein Function Prediction
 Semestrální práce do předmětu NI-MVI na téma CAFA 5 Protein Function Prediction. Zadání semestrální práce vyplývá ze soutěže na Kagglu s názvem [CAFA 5 Protein Function Prediction](https://www.kaggle.com/competitions/cafa-5-protein-function-prediction).
 
 ## Zadání a cíl semestrální práce
