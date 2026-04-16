@@ -1,65 +1,83 @@
-# CAFA 5 Protein Function Prediction
+# NI-MVI Semestral Work — CAFA 5 Protein Function Prediction
 
-Semester project for the course NI-MVI on the topic CAFA 5 Protein Function Prediction. The project assignment is based on the Kaggle competition [CAFA 5 Protein Function Prediction](https://www.kaggle.com/competitions/cafa-5-protein-function-prediction).
+> **Course:** NI-MVI — Machine Learning for Bioinformatics  
+> **FIT CTU Prague** · Academic Year 2023/2024  
+> **Author:** Ondřej Černý (cernyo14)
 
-## Project Assignment and Goal
+---
 
-The goal of this project is to predict the function of a set of proteins. The following table contains the training data provided:
+## Overview
 
-| EntryID    | term      | aspect |
-| :--------: | :-------: | :----: |
-| A0A009IHW8 | GO:0008152 | BPO    |
-| A0A009IHW8 | GO:0034655 | BPO    |
-| A0A009IHW8 | GO:0072523 | BPO    |
-| ...        | ...       | ...    |
+This project tackles the [CAFA 5 Protein Function Prediction](https://www.kaggle.com/competitions/cafa-5-protein-function-prediction) Kaggle competition. The goal is to predict the **Gene Ontology (GO) terms** of a set of proteins — essentially classifying what each protein does biologically. Since a single protein can have multiple functions, this is a **multi-label classification problem** across 1,500 selected GO terms spanning three aspects: Molecular Function (MF), Biological Process (BP), and Cellular Component (CC).
 
-- `EntryID`: Protein ID
-- `term`: Protein function (the column we aim to predict)
-- `aspect`: Category of the `term`; one of three: Molecular Function (MF), Biological Process (BP), Cellular Component (CC)
+Two neural network architectures are trained on pre-computed protein embeddings: a **Multi-Layer Perceptron (MLP)** and a **1D Convolutional Neural Network (1D CNN)**. Hyperparameters are optimized using the Optuna framework.
 
-Additional information from Kaggle includes the amino acid sequences for each protein (`EntryID`) and a file describing each `term` in detail.
+> The input data is not included in this repository due to file size constraints. The notebook is therefore non-executable without downloading the data from Kaggle, but all cell outputs are pre-run and visible.
 
-Since one protein can have multiple functions, this is a multi-label classification problem.
+---
 
-## Solution Approach
+## Repository Structure
 
-The project uses two models, an MLP and a 1D CNN, both utilizing pretrained protein embeddings. Kaggle provides various protein embeddings specific to this task, which are used as input data for the models to predict the `terms`.
+```
+CAFA-5/
+├── cafa-5-protein-function-multiple-embedds__1_.ipynb  # Main notebook (outputs included)
+└── report.pdf                                          # Full project report
+```
 
-## Repository Contents
+---
 
-Due to the large size of input data, the data is NOT included in this repository, making the notebook `cafa-5-protein-function-multiple-embedds.ipynb` non-executable here.
+## Methodology
 
-- `cafa-5-protein-function-multiple-embedds.ipynb`: Jupyter notebook containing the project solution with output cells. The number of epochs and trained models is reduced to accommodate presentation and memory constraints.
-- `report.pdf`: Semester project report in English.
+### Data and Labels
+The training set maps protein IDs (`EntryID`) to their annotated GO terms. Out of 40,000+ possible terms, the top **1,500 most frequent** are selected as prediction targets (the competition maximum). Each protein is represented as a binary label vector of length 1,500.
 
+### Protein Embeddings
+Rather than working with raw amino acid sequences, three pre-computed transformer-based embeddings are evaluated as input features:
 
----------------CZE------------------
+| Embedding | Model | Dimension |
+|---|---|---|
+| ProtT5 | T5 transformer (Rost Lab) | 1024 |
+| ProtBERT | BERT-based protein LM (Rost Lab) | 1024 |
+| EMS-2 | ESM-2 protein language model | 1280 |
 
-# CAFA 5 Protein Function Prediction
-Semestrální práce do předmětu NI-MVI na téma CAFA 5 Protein Function Prediction. Zadání semestrální práce vyplývá ze soutěže na Kagglu s názvem [CAFA 5 Protein Function Prediction](https://www.kaggle.com/competitions/cafa-5-protein-function-prediction).
+**ProtT5** yielded the best results and was used for the final submission.
 
-## Zadání a cíl semestrální práce
-Cílem semestrální práce je predikovat funkci sady proteinů. Máme zadanou následující tabulku obsahující trénovací data.
+### Model Architectures
+Both models share a normalized input layer (size = embedding dimension) and a sigmoid output layer of size 1,500. Binary Cross-Entropy is used as the loss function.
 
-| EntryID | term | aspect |
-| :---:   | :---: | :---: |
-| A0A009IHW8 | GO:0008152 | BPO |
-| A0A009IHW8 | GO:0034655 | BPO |
-| A0A009IHW8 | GO:0072523 | BPO |
-| ... | ... | ... |
+- **MLP:** Multiple fully-connected linear layers with batch normalization and dropout after each layer.
+- **1D CNN:** Two convolutional layers each followed by a pooling layer (kernel size = stride = 2), then one hidden linear layer before the output.
 
-- `EntryID`: Značí ID daného proteinu
-- `term`: Značí funkci daného proteinu (sloupec který se snažíme predikovat)
-- `aspect`: Znači kategorii do které daný `term` spadá. Kategorie jsou pouze 3 (Molecular Function (MF), Biological Process (BP) a Cellular Component (CC)).
+### Hyperparameter Optimization
+Hyperparameters were tuned using **Optuna** (90 trials for MLP, 40 trials for 1D CNN) within Kaggle's 12-hour session limit. Grid search was also attempted for the MLP but covered fewer combinations.
 
-Zároveň máme k dispozici ze zadání z Kagglu dalsí informace/data. Máme k dispozici z jaké sekvence aminokyselin se každý protein (`EntryID`) skladá. Nebo také soubor, který blíže popisuje každý `term`.
+**Best MLP configuration:** 3 layers × 900 units, ReLU, Adam, batch size 64, dropout 0.1, lr 0.001  
+**Best 1D CNN configuration:** Conv channels 8→21, kernel 5, 671 hidden units, GELU/ReLU, Adam+AMSGrad, batch 128, lr 0.005
 
-Jelikož jeden protein (`EntryID`) může mít více funkcí (`termů`) jedná se o multi-label klasifikační úlohu.
+---
 
-## Styl řešení
-Práce je řešena pomocí dvou modelů a to MLP a 1D CNN s využitím předtrénovaného protein embeddingu. Na Kagglu je dostupných více různých protein embeddingů přesně pro naši úlohu. My vuyžijeme tyto embeddingy jakožto vstupní data do dašich modelů, abychom se pokusily predikovat dané `termy`.
+## Results and Limitations
 
-## Obsah Repozitáře
-Z důvodu velikosti vstupních dat nejsou data nahrána na tento repozitář a tudíž není ani `cafa-5-protein-function-multiple-embedds.ipynb` notebook spustitelný.
-- `cafa-5-protein-function-multiple-embedds.ipynb`: Jupyter notebook s řešením semestrální práce. Notebook by měl být včetně outputů buněk. Počet epoch a počet natrénovanách modelů v rámci optimalizace hyperparametů je snížen pro účely prezentace notebooku. Jinak by nebylo možné spustit všechny buňky noteboku z důvodu náročnosti na pamět.
-- `report.pdf`: Report semestrální práce.
+| Model | Binary Accuracy | Kaggle F-measure |
+|---|---|---|
+| MLP (ProtT5) | 0.9826 | 0.498 |
+| 1D CNN (ProtT5) | 0.9819 | — |
+| Best competitor (reference) | — | 0.651 |
+
+While binary accuracy is high, the weighted F-measure of 0.498 reflects the difficulty of correctly ranking rare GO terms. The main limiting factors were computational resources (12-hour Kaggle session cap) and the relatively simple "vanilla" architectures. More promising directions include embedding amino acids individually and using RNN or Transformer architectures over the sequence, applying LoRA fine-tuning of a protein language model, or using a KNN similarity approach directly in embedding space.
+
+---
+
+## Getting Started
+
+The notebook requires the competition datasets from Kaggle. Download the following and place them in the working directory:
+- `train_terms.tsv` — protein-to-GO-term annotations
+- Protein embedding files (ProtT5 / ProtBERT / EMS-2) from the linked Kaggle datasets
+- `train_ids.npy` and `train_embeds.npy`
+
+```bash
+pip install torch pandas numpy optuna scikit-learn jupyterlab
+jupyter lab cafa-5-protein-function-multiple-embedds__1_.ipynb
+```
+
+For a full description of the approach and results, see `report.pdf`.
